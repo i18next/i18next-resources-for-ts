@@ -2,7 +2,7 @@ import fs from 'fs'
 import path from 'path'
 import { randomUUID } from 'crypto'
 import YAML from 'yaml'
-import swc from '@swc/core'
+import { transformSync } from '@swc-next/transformer'
 import { createRequire } from 'module'
 
 const require = createRequire(import.meta.url)
@@ -50,14 +50,14 @@ async function dynamicImport (filePath) {
     // For JavaScript/TypeScript files, we need to compile them first
     if (['.ts', '.mts', '.cts', '.js', '.mjs'].includes(ext)) {
       const content = fs.readFileSync(filePath, 'utf8')
-      const { code } = swc.transformSync(content, {
+      const { code, diagnostics } = transformSync(content, {
         filename: filePath,
-        jsc: {
-          parser: { syntax: 'typescript' },
-          target: 'es2019'
-        },
-        module: { type: 'es6' }
+        // .cts files are also loaded as ES modules after compilation.
+        parser: { lang: 'ts', sourceType: 'module' },
+        transformer: { target: 'es2019' }
       })
+      const error = diagnostics.find(diagnostic => diagnostic.severity === 'error')
+      if (error) throw new Error(error.message)
 
       // Write compiled code to a temporary file and import it.
       const tempDir = path.join(process.cwd(), '.temp')

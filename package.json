@@ -60,7 +60,7 @@
   "license": "MIT",
   "dependencies": {
     "@babel/runtime": "^7.28.6",
-    "@swc/core": "^1.15.18",
+    "@swc-next/transformer": "^0.9.1",
     "chokidar": "^5.0.0",
     "yaml": "^2.8.2"
   },
